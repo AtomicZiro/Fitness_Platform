@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}@{{ member.username }} · Profile{% endblock %}
+{% block content %}
+<div class="grid cols-2">
+	<div class="card">
+		<div style="display:flex;gap:16px;align-items:center">
+			{% if profile and profile.avatar %}
+				<img src="{{ profile.avatar.url }}" alt="{{ member.username }} avatar" width="96" height="96" />
+			{% else %}
+				<img src="https://api.dicebear.com/7.x/identicon/svg?seed={{ member.username }}" width="96" height="96" />
+			{% endif %}
+			<div>
+				<h2>@{{ member.username }}</h2>
+				<p class="muted">{{ profile.college }}</p>
+				{% if request.user.is_authenticated and request.user.id == member.id %}
+					<p><a class="btn small" href="/profiles/settings/me/">Edit profile</a></p>
+				{% endif %}
+			</div>
+		</div>
+		<p style="margin-top:12px">{{ profile.bio }}</p>
+	</div>
+	<div class="card">
+		<h3>Stats</h3>
+		<table>
+			<tr><th>Total points</th><td>{{ profile.total_points }}</td></tr>
+			<tr><th>Total workouts</th><td>{{ profile.total_workouts }}</td></tr>
+		</table>
+	</div>
+</div>
+
+<div class="grid cols-2" style="margin-top:14px">
+	<div class="card">
+		<h3>Recent Posts</h3>
+		{% for post in posts %}
+			<a href="/posts/{{ post.id }}/" style="display:flex; gap:10px; align-items:flex-start; text-decoration:none; color:inherit; margin-bottom:10px">
+				{% if post.image %}<img src="{{ post.image.url }}" alt="{{ post.title }}" style="width:64px; height:64px; object-fit:cover; border-radius:8px" />{% endif %}
+				<div>
+					<strong>{{ post.title }}</strong>
+					<p style="margin:.3rem 0">{{ post.content|truncatechars:160 }}</p>
+					<small class="muted">{{ post.created_at }}</small>
+				</div>
+			</a>
+		{% empty %}
+			<p class="muted">No posts yet.</p>
+		{% endfor %}
+	</div>
+	<div class="card">
+		<h3>Completed Challenges</h3>
+		<ul class="stack">
+			{% for c in completions %}
+				<li>{{ c.challenge.name }} — {{ c.completed_at }}</li>
+			{% empty %}
+				<li class="muted">No completions yet.</li>
+			{% endfor %}
+		</ul>
+	</div>
+</div>
+{% endblock %}

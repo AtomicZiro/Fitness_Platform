@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Challenges · FitCampus{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:12px; display:flex; align-items:center; justify-content:space-between">
+	<h2>Challenges</h2>
+	{% if user.is_authenticated %}<a class="btn primary" href="/challenges/create/">Create challenge</a>{% endif %}
+</div>
+<div class="grid cols-2">
+	{% for c in challenges %}
+		<div class="card">
+			<h3><a href="/challenges/{{ c.id }}/">{{ c.name }}</a></h3>
+			<p style="color:var(--muted)">{{ c.start_date }} to {{ c.end_date }}</p>
+			<p>{{ c.description|truncatechars:160 }}</p>
+			<p><span class="pill">{{ c.points_reward }} pts</span></p>
+		</div>
+	{% empty %}
+		<p class="muted">No challenges yet.</p>
+	{% endfor %}
+</div>
+{% endblock %}

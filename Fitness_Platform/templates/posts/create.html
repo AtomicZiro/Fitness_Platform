@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}New Post · FitCampus{% endblock %}
+{% block content %}
+<div class="card" style="max-width:640px;margin:30px auto">
+	<h2>Share a milestone</h2>
+	<form method="post" enctype="multipart/form-data">
+		{% csrf_token %}
+		<label>Title</label>
+		<input name="title" required />
+		<label>Content</label>
+		<textarea name="content" rows="4"></textarea>
+		<label>Image</label>
+		<input name="image" type="file" />
+		<div class="actions">
+			<button class="btn primary" type="submit">Post</button>
+			<a class="btn" href="/posts/">Cancel</a>
+		</div>
+	</form>
+</div>
+{% endblock %}

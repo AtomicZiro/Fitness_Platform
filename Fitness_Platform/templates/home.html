@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Home · Fitness Platform{% endblock %}
+{% block content %}
+<div class="hero card">
+	<div>
+		<span class="pill">For college students</span>
+		<h1>Train together. Compete. Level up.</h1>
+		<p class="stack">Join challenges, track your progress, share milestones, and chat with your campus fitness community.</p>
+		<div class="stack">
+			<a class="btn primary" href="/signup/">Get started</a>
+			<a class="btn outline" href="/profiles/">View leaderboard</a>
+		</div>
+	</div>
+</div>
+<div class="grid cols-3" style="margin-top:18px">
+	<div class="card"><h3>Challenges</h3><p>Weekly sprints and campus-wide events to keep you moving.</p></div>
+	<div class="card"><h3>Milestones</h3><p>Celebrate achievements with posts and pictures.</p></div>
+	<div class="card"><h3>Coach</h3><p>Get quick tips and voice guidance from the Coach Bot.</p></div>
+</div>
+{% endblock %}

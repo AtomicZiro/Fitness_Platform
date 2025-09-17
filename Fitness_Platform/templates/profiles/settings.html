@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Profile Settings{% endblock %}
+{% block content %}
+<div class="card" style="max-width:640px;margin:24px auto">
+	<h2>Profile Settings</h2>
+	<form method="post" enctype="multipart/form-data">
+		{% csrf_token %}
+		<label for="username">Username</label>
+		<input id="username" name="username" value="{{ request.user.username }}" required />
+		<label for="password">New password (optional)</label>
+		<input id="password" name="password" type="password" placeholder="Leave blank to keep current" />
+		<label for="avatar">Profile picture</label>
+		<input id="avatar" name="avatar" type="file" accept="image/*" />
+		<div class="actions">
+			<button class="btn primary" type="submit">Save changes</button>
+			<a class="btn" href="/profiles/{{ request.user.username }}/">Cancel</a>
+		</div>
+	</form>
+</div>
+{% endblock %}
+
+

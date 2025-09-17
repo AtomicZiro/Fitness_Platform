@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} · Post{% endblock %}
+{% block content %}
+<div class="card" style="max-width:720px;margin:20px auto">
+	<div style="display:flex;justify-content:space-between;align-items:flex-start">
+		<h2>{{ post.title }}</h2>
+		{% if request.user.is_authenticated and request.user.id == post.user.id %}
+			<a class="btn outline" href="/posts/{{ post.id }}/delete/">Delete</a>
+		{% endif %}
+	</div>
+	<p style="color:var(--muted)">by <a href="/profiles/{{ post.user.username }}/">@{{ post.user.username }}</a> — {{ post.created_at }}</p>
+	{% if post.image %}
+		<img src="{{ post.image.url }}" alt="{{ post.title }}" style="width:100%;border-radius:12px;margin:10px 0" />
+	{% endif %}
+	<p>{{ post.content }}</p>
+	<p><a class="btn" href="/posts/">Back to posts</a></p>
+</div>
+{% endblock %}

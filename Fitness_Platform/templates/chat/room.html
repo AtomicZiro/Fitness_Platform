@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Global Chat{% endblock %}
+{% block content %}
+<div class="card" style="max-width:720px;margin:20px auto">
+	<h2>Global Chat</h2>
+<div id="log" style="border:1px solid rgba(255,255,255,.15); background:rgba(255,255,255,.03); height:280px; overflow:auto; padding:12px; border-radius:12px">
+	{% if history %}
+		{% for m in history %}
+			<div>{% if m.user %}@{{ m.user.username }}: {% endif %}{{ m.content }}</div>
+		{% endfor %}
+	{% endif %}
+</div>
+	<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+		<input id="msg" placeholder="Type a message" />
+		<button class="btn primary" id="send">Send</button>
+		<button class="btn" id="speak">🎤 Speak</button>
+	</div>
+	<small id="sr-status" style="color:var(--muted)"></small>
+</div>
+<script>
+	const roomName = 'global';
+	const wsScheme = location.protocol === 'https:' ? 'wss' : 'ws';
+	const ws = new WebSocket(`${wsScheme}://${location.host}/ws/chat/${roomName}/`);
+	const log = document.getElementById('log');
+	const msgEl = document.getElementById('msg');
+	const statusEl = document.getElementById('sr-status');
+	function append(text){ const div=document.createElement('div'); div.textContent=text; log.appendChild(div); log.scrollTop=log.scrollHeight; }
+	ws.onmessage = (e) => {
+		try{ const data = JSON.parse(e.data); append(data.message); }catch(err){ }
+	};
+	function send(){
+		const msg = msgEl.value.trim();
+		if(!msg) return;
+		ws.send(JSON.stringify({message: msg}));
+		msgEl.value = '';
+		msgEl.focus();
+	}
+	document.getElementById('send').onclick = send;
+	msgEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ e.preventDefault(); send(); } });
+
+	async function ensureMicPermission(){
+		try{
+			if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+				await navigator.mediaDevices.getUserMedia({audio:true});
+			}
+		}catch(err){
+			statusEl.textContent = 'Microphone permission denied.';
+			throw err;
+		}
+	}
+
+	document.getElementById('speak').onclick = async () => {
+		const SR = window.SpeechRecognition || window.webkitSpeechRecognition || window.mozSpeechRecognition || window.msSpeechRecognition;
+		if(!SR){ alert('Speech recognition not supported in this browser'); return; }
+		try{
+			await ensureMicPermission();
+			statusEl.textContent = 'Listening…';
+			const rec = new SR();
+			rec.lang = 'en-US';
+			rec.interimResults = false;
+			rec.maxAlternatives = 1;
+			rec.onresult = (e) => {
+				const txt = e.results[0][0].transcript;
+				msgEl.value = txt;
+				send();
+			};
+			rec.onerror = (e) => { statusEl.textContent = 'Mic error: ' + (e.error || 'unknown'); };
+			rec.onend = () => { if(statusEl.textContent.startsWith('Listening')) statusEl.textContent = ''; };
+			rec.start();
+		}catch(err){ /* permission or start failed */ }
+	};
+</script>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Login · FitCampus{% endblock %}
+{% block content %}
+<div class="card" style="max-width:520px;margin:30px auto">
+	<h2>Welcome back</h2>
+	<form method="post">
+		{% csrf_token %}
+		<label>Username</label>
+		<input name="username" required />
+		<label>Password</label>
+		<input name="password" type="password" required />
+		<div class="actions">
+			<button class="btn primary" type="submit">Login</button>
+			<a class="btn" href="/signup/">Create account</a>
+		</div>
+	</form>
+</div>
+{% endblock %}

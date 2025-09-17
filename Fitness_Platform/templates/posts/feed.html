@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Posts · FitCampus{% endblock %}
+{% block content %}
+<div class="card" style="margin-bottom:14px">
+	<div style="display:flex;justify-content:space-between;align-items:center">
+		<h2>Fitness Milestones</h2>
+		{% if user.is_authenticated %}<a class="btn primary" href="/posts/create/">Create post</a>{% endif %}
+	</div>
+</div>
+<div class="grid">
+	{% for post in posts %}
+		<article class="card">
+			<div style="display:flex;justify-content:space-between;align-items:flex-start">
+				<h3>{{ post.title }} <small style="color:var(--muted)">by <a href="/profiles/{{ post.user.username }}/">@{{ post.user.username }}</a></small></h3>
+				{% if request.user.is_authenticated and request.user.id == post.user.id %}
+					<a class="btn outline small" href="/posts/{{ post.id }}/delete/">Delete</a>
+				{% endif %}
+			</div>
+			<p>{{ post.content }}</p>
+			{% if post.image %}<img src="{{ post.image.url }}" width="100%" />{% endif %}
+			<small style="color:var(--muted)">{{ post.created_at }}</small>
+		</article>
+	{% empty %}
+		<p class="muted">No posts yet.</p>
+	{% endfor %}
+</div>
+{% endblock %}

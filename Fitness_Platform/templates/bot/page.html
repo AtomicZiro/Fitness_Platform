@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Coach Bot · FitCampus{% endblock %}
+{% block content %}
+<div class="card" style="max-width:720px;margin:20px auto">
+	<h2>Coach Bot</h2>
+	<div id="chat" class="stack"></div>
+	<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+		<input id="q" placeholder="Ask me about fitness" />
+		<button class="btn primary" id="ask">Ask</button>
+		<button class="btn" id="speak">🎤 Speak</button>
+		<button class="btn outline" id="clear">Clear</button>
+	</div>
+	<small id="sr-status" style="color:var(--muted)"></small>
+</div>
+
+<script>
+	const chat = document.getElementById('chat');
+	const input = document.getElementById('q');
+	const statusEl = document.getElementById('sr-status');
+	function append(text){ const p=document.createElement('div'); p.textContent=text; chat.appendChild(p); chat.scrollTop = chat.scrollHeight; }
+	async function ask(){
+		const q = input.value.trim();
+		if(!q) return;
+		append('You: ' + q); input.value = '';
+		try{
+			const res = await fetch('/bot/reply/?q=' + encodeURIComponent(q));
+			const data = await res.json();
+			append('Bot: ' + (data.answer || '...'));
+			speak(data.answer || '');
+		}catch(err){ append('Error: failed to reach bot'); }
+	}
+	function speak(text){ if('speechSynthesis' in window && text){ const u = new SpeechSynthesisUtterance(text); speechSynthesis.speak(u); } }
+	document.getElementById('ask').onclick = ask;
+	input.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ ask(); }});
+
+	async function ensureMicPermission(){
+		try{
+			if(navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+				await navigator.mediaDevices.getUserMedia({audio:true});
+			}
+		}catch(err){
+			statusEl.textContent = 'Microphone permission denied.';
+			throw err;
+		}
+	}
+
+	document.getElementById('speak').onclick = async () => {
+		const SR = window.SpeechRecognition || window.webkitSpeechRecognition || window.mozSpeechRecognition || window.msSpeechRecognition;
+		if(!SR){ alert('Speech recognition not supported in this browser'); return; }
+		try{
+			await ensureMicPermission();
+			statusEl.textContent = 'Listening…';
+			const rec = new SR();
+			rec.lang = 'en-US';
+			rec.interimResults = false;
+			rec.maxAlternatives = 1;
+			rec.onresult = (e) => {
+				const q = e.results[0][0].transcript;
+				input.value = q; ask();
+			};
+			rec.onerror = (e) => { statusEl.textContent = 'Mic error: ' + (e.error || 'unknown'); };
+			rec.onend = () => { if(statusEl.textContent.startsWith('Listening')) statusEl.textContent = ''; };
+			rec.start();
+		}catch(err){ /* permission or start failed */ }
+	};
+	document.getElementById('clear').onclick = () => { chat.innerHTML=''; input.value=''; };
+	// Always start fresh each load
+	chat.innerHTML = '';
+</script>
+{% endblock %}

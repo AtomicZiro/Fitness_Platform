@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ challenge.name }} · Challenge{% endblock %}
+{% block content %}
+<div class="grid cols-2">
+	<div class="card">
+		<h2>{{ challenge.name }}</h2>
+		<p style="color:var(--muted)">Dates: {{ challenge.start_date }} – {{ challenge.end_date }}</p>
+		<p>Created by {% if challenge.creator %}<a href="/profiles/{{ challenge.creator.username }}/">@{{ challenge.creator.username }}{% else %}someone{% endif %}</a></p>
+		<p>{{ challenge.description }}</p>
+		<p><span class="pill">Reward: {{ challenge.points_reward }} pts</span></p>
+		{% if user.is_authenticated %}
+			<a class="btn primary" href="/challenges/{{ challenge.id }}/submit/">Submit progress</a>
+			{% if completed %}
+				<span class="pill" style="margin-left:8px">✔ Completed</span>
+			{% else %}
+				<a class="btn" style="margin-left:8px" href="/challenges/{{ challenge.id }}/done/">Mark done</a>
+			{% endif %}
+		{% endif %}
+	</div>
+	{% if user.is_authenticated %}
+		<div class="card">
+			<h3>Your recent progress</h3>
+			<ul class="stack">
+				{% for p in progress %}
+					<li>{{ p.value }} {{ p.unit }} — {{ p.created_at }}</li>
+				{% empty %}
+					<li class="muted">No progress yet.</li>
+				{% endfor %}
+			</ul>
+		</div>
+	{% endif %}
+</div>
+{% endblock %}

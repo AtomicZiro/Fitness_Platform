@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Create Challenge · FitCampus{% endblock %}
+{% block content %}
+<div class="card" style="max-width:640px;margin:30px auto">
+	<h2>Create a challenge</h2>
+	<form method="post">
+		{% csrf_token %}
+		<label>Name</label>
+		<input name="name" required />
+		<label>Description</label>
+		<textarea name="description" rows="4"></textarea>
+		<div class="row" style="grid-template-columns:1fr 1fr">
+			<div>
+				<label>Start date</label>
+				<input name="start_date" type="date" required />
+			</div>
+			<div>
+				<label>End date</label>
+				<input name="end_date" type="date" required />
+			</div>
+		</div>
+		<label>Points reward</label>
+		<input name="points_reward" type="number" min="0" value="0" />
+		<div class="actions">
+			<button class="btn primary" type="submit">Create</button>
+			<a class="btn" href="/challenges/">Cancel</a>
+		</div>
+	</form>
+</div>
+{% endblock %}
+
+
